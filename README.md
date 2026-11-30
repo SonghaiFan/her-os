@@ -1,44 +1,68 @@
 <h1 align="center">Her OS</h1>
 
-<p align="center"><b>Modern Next.js rebuild of the archived <code>index.html</code> experience, tuned for a Vercel-style React setup.</b></p>
+<p align="center"><b>Next.js voice companion interface powered by Gemini and optional Noiz TTS.</b></p>
 
-<p align="center">归档版 <code>index.html</code> 体验的现代 Next.js 重构版，适配 Vercel 风格的 React 项目配置。</p>
+<p align="center">基于 Next.js、Gemini 与可选 Noiz TTS 的语音陪伴界面。</p>
 
-## Stack / 技术栈
+<p align="center"><a href="docs/her-os-design-space.md">Design Notes / 设计笔记</a> · <a href="https://github.com/SonghaiFan/her-os/issues">Issues</a></p>
 
-- Next.js App Router
-- React 19
-- TypeScript
-- CSS with no additional UI runtime dependencies<br>纯 CSS，无额外 UI 运行时依赖
+Her OS is a Next.js App Router rebuild of the archived `index.html` *Her*-inspired voice interface. Replies are generated via a server-side Gemini route with archived local Q&A audio fallback, and spoken playback uses optional Noiz TTS or browser `speechSynthesis`.
 
-## Run / 运行
+Her OS 是归档版 `index.html` 语音界面的现代 Next.js App Router 重构版。系统通过服务端 Gemini API 路由生成回复（请求失败时回退至本地归档问答音频），并支持通过可选的 Noiz TTS 或浏览器 `speechSynthesis` 进行语音播报。
+
+## Quick Start / 本地运行
+
+Prerequisites: Node.js 22+ and npm.
+
+前置环境：Node.js 22+ 与 npm。
 
 ```bash
+git clone https://github.com/SonghaiFan/her-os.git
+cd her-os
 npm install
 cp .env.example .env.local
 npm run dev
 ```
 
-Set `GEMINI_API_KEY` in `.env.local` with a Google AI Studio API key.
+Configure `.env.local` using `.env.example`:
 
-在 `.env.local` 中将 `GEMINI_API_KEY` 配置为 Google AI Studio API Key。
+参考 `.env.example` 配置 `.env.local`：
 
-Optional TTS configuration in `.env.local`:
+- `GEMINI_API_KEY` (required) and `GEMINI_MODEL` (default `gemini-2.5-flash`) for server-side reply generation.<br>`GEMINI_API_KEY`（必填）与 `GEMINI_MODEL`（默认 `gemini-2.5-flash`），用于服务端回复生成。
+- Optional Noiz TTS variables: `NOIZ_API_KEY`, `NOIZ_VOICE_ID`, `NOIZ_OUTPUT_FORMAT` (`mp3`), `NOIZ_TARGET_LANG` (`en`), `NOIZ_SPEED` (`1`), and `NOIZ_AUTO_EMOTION` (`false`).<br>可选 Noiz TTS 环境变量：`NOIZ_API_KEY`、`NOIZ_VOICE_ID`、`NOIZ_OUTPUT_FORMAT`（`mp3`）、`NOIZ_TARGET_LANG`（`en`）、`NOIZ_SPEED`（`1`）、`NOIZ_AUTO_EMOTION`（`false`）。
 
-`.env.local` 中的可选 TTS 配置：
+## Architecture & Structure / 技术栈与目录结构
 
-```bash
-NOIZ_API_KEY=your_noiz_api_key
-NOIZ_VOICE_ID=your_existing_cloned_voice_id
-NOIZ_OUTPUT_FORMAT=mp3
-NOIZ_TARGET_LANG=en
-NOIZ_SPEED=1
-NOIZ_AUTO_EMOTION=false
+- **Stack**: Next.js 15 (App Router), React 19, TypeScript 5, Tailwind CSS 4, Three.js, Motion, `@google/genai`, `streamdown`.<br>**技术栈**：Next.js 15（App Router）、React 19、TypeScript 5、Tailwind CSS 4、Three.js、Motion、`@google/genai`、`streamdown`。
+
+```text
+app/          Next.js App Router pages, global styles, and /api/chat + /api/tts routes
+components/   Voice experience UI (her-os-experience.tsx), Three.js topology-ring.tsx, and ui/
+src/data/     Archived local fallback Q&A datasets
+public/       Static assets including archived audio/hello.ogg boot sound and favicon
+docs/         Design notes (her-os-design-space.md)
 ```
 
-The app now uses Gemini for Samantha's replies through a server-side Next.js route, keeps the archived `public/audio/hello.ogg` boot sound, falls back to the archived local Q&A clips if the model request fails, and will use Noiz TTS for reply playback when `NOIZ_API_KEY` and `NOIZ_VOICE_ID` are configured. If Noiz is unavailable, the UI falls back to the existing browser `speechSynthesis` voice.
+## Development & Testing / 开发与测试
 
-应用现已通过服务端 Next.js 路由调用 Gemini 生成 Samantha 的回复，保留了归档的 `public/audio/hello.ogg` 启动音效；当模型请求失败时会回退到归档的本地问答音频；配置 `NOIZ_API_KEY` 和 `NOIZ_VOICE_ID` 后会使用 Noiz TTS 播放回复；若 Noiz 不可用，界面会回退到浏览器的 `speechSynthesis` 语音。
+| Command / 命令 | Description / 说明 |
+| --- | --- |
+| `npm run dev` | Start the local Next.js dev server (`next dev`)<br>启动本地 Next.js 开发服务器（`next dev`） |
+| `npm run lint` | Run ESLint across the repository (`eslint .`)<br>运行仓库级 ESLint 检查（`eslint .`） |
+| `npm run build` | Build the production Next.js bundle (`next build`)<br>构建 Next.js 生产产物（`next build`） |
+| `npm run start` | Serve the production build locally (`next start`)<br>本地启动生产构建服务（`next start`） |
+
+## Contributing / 参与贡献
+
+1. Fork this repository and create a feature or fix branch from `main`.<br>Fork 本仓库并从 `main` 创建功能或修复分支。
+2. Keep secrets out of version control and verify locally with `npm run lint` and `npm run build`.<br>切勿提交本地密钥，并在本地运行 `npm run lint` 与 `npm run build` 校验。
+3. Open a pull request with a clear summary of changes.<br>提交包含清晰改动说明的 Pull Request。
+
+## License / 许可证
+
+No `LICENSE` file is currently present in this repository. All rights reserved until a license is explicitly added.
+
+本仓库目前未包含 `LICENSE` 文件；在明确添加开源许可证之前保留所有权利。
 
 ---
 
